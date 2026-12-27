@@ -32,7 +32,7 @@
   "bugs": "https://github.com/Nyakito/ohan-rehearse/issues",
   "type": "module",
   "bin": {
-    "ohan-rehearse": "./dist/cli.mjs"
+    "ohan-rehearse": "dist/cli.mjs"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
