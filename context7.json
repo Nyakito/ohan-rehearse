@@ -1,0 +1,8 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "ohan-rehearse",
+  "description": "Rehearse Postgres migrations (Prisma or plain SQL) on a copy of the database: failures, blocking locks, table rewrites, row counts, schema changes and lint findings, always rolled back.",
+  "folders": [],
+  "excludeFolders": ["node_modules", "dist", "test"],
+  "rules": ["Never point it at production: pass a copy (Neon/Supabase branch or restored backup) as REHEARSE_DATABASE_URL.", "Use ohan-rehearse lint in CI for every migration change; it needs no database.", "Put CREATE INDEX CONCURRENTLY alone in its own Prisma migration folder.", "Apply the fix text of each finding rather than silencing it."]
+}
