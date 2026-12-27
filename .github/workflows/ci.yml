@@ -23,3 +23,34 @@ jobs:
       - run: npm run build
       - name: CLI smoke test
         run: node dist/cli.mjs --help
+
+  # Runs the published action the way a user's workflow would.
+  action:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 20
+    env:
+      COPY_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Seed the copy
+        run: psql "$COPY_URL" -c "CREATE TABLE member (id serial PRIMARY KEY, name text); INSERT INTO member (name) SELECT 'm' || g FROM generate_series(1, 1000) g;"
+      - name: Run the action
+        uses: ./
+        with:
+          database-url: ${{ env.COPY_URL }}
+          migrations: test/fixtures/action-migrations
+          markdown: rehearsal.md
+      - name: Check the report and that nothing was kept
+        run: |
+          grep -q "2 pending migrations ran" rehearsal.md
+          grep -q "index-blocks-writes" rehearsal.md
+          test "$(psql "$COPY_URL" -tAc "SELECT count(*) FROM information_schema.columns WHERE table_name = 'member' AND column_name = 'phone'")" = "0"
