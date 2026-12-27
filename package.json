@@ -1,0 +1,82 @@
+{
+  "name": "ohan-rehearse",
+  "version": "0.1.0",
+  "description": "Rehearse Postgres migrations on a copy of your database before they touch production: time every statement, see which tables get locked and for how long, catch failures, row-count changes and risky SQL, then roll back. Works with Prisma and plain SQL migrations. CLI, GitHub Actions summary and API.",
+  "keywords": [
+    "postgres",
+    "postgresql",
+    "migrations",
+    "migration",
+    "prisma",
+    "prisma-migrate",
+    "database",
+    "schema",
+    "locks",
+    "zero-downtime",
+    "lint",
+    "sql-lint",
+    "neon",
+    "supabase",
+    "ci",
+    "github-actions",
+    "dry-run",
+    "ohan"
+  ],
+  "license": "MIT",
+  "author": "Nyakito (https://github.com/Nyakito)",
+  "homepage": "https://github.com/Nyakito/ohan-rehearse#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nyakito/ohan-rehearse.git"
+  },
+  "bugs": "https://github.com/Nyakito/ohan-rehearse/issues",
+  "type": "module",
+  "bin": {
+    "ohan-rehearse": "./dist/cli.mjs"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "llms.txt",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "embedded-postgres": "^17.12.0-beta.19",
+    "tsdown": "^0.23.13",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "@embedded-postgres/linux-x64@17.12.0-beta.19": true
+  }
+}

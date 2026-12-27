@@ -1,0 +1,49 @@
+name: ohan-rehearse
+description: Rehearse Postgres migrations on a copy of your database, report locks, failures and schema changes, then roll back.
+author: Nyakito
+branding:
+  icon: database
+  color: green
+inputs:
+  database-url:
+    description: Connection string of a COPY of your database (for example a Neon or Supabase branch).
+    required: true
+  migrations:
+    description: Migrations folder. Default: detected (prisma/migrations, migrations, db/migrations, supabase/migrations).
+    required: false
+    default: ""
+  markdown:
+    description: Also write the Markdown report to this file (for a pull request comment).
+    required: false
+    default: ""
+  strict:
+    description: "true = fail the step on dangers and blocking locks too, not only on failed migrations."
+    required: false
+    default: "false"
+  args:
+    description: Extra command-line options, e.g. "--lock-timeout 10s".
+    required: false
+    default: ""
+  version:
+    description: ohan-rehearse version to run.
+    required: false
+    default: "0"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        REHEARSE_DATABASE_URL: ${{ inputs.database-url }}
+        INPUT_MIGRATIONS: ${{ inputs.migrations }}
+        INPUT_MARKDOWN: ${{ inputs.markdown }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_ARGS: ${{ inputs.args }}
+        INPUT_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        opts=(run)
+        [[ -n "$INPUT_MIGRATIONS" ]] && opts+=(--migrations "$INPUT_MIGRATIONS")
+        [[ -n "$INPUT_MARKDOWN" ]] && opts+=(--markdown "$INPUT_MARKDOWN")
+        [[ "$INPUT_STRICT" == "true" ]] && opts+=(--strict)
+        read -r -a extra <<< "$INPUT_ARGS"
+        npx --yes "ohan-rehearse@$INPUT_VERSION" "${opts[@]}" "${extra[@]}"
